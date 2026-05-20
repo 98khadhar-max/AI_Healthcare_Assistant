@@ -1,0 +1,11 @@
+fever,cough,headache,vomiting,fatigue,disease
+1,1,0,0,1,Flu
+1,1,1,0,1,Viral Fever
+0,0,1,1,1,Migraine
+1,0,1,1,0,Food Poisoning
+0,1,0,0,1,Cold
+1,1,1,1,1,Dengue
+0,0,1,0,1,Stress
+1,0,0,1,1,Typhoid
+0,1,1,0,0,Allergy
+1,1,0,1,1,Malaria

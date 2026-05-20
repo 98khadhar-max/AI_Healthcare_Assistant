@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Healthcare Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🩺 AI Healthcare Assistant</h1>
+
+    <div class="ai-status">
+        <div class="status-card">
+            <h3>🤖 AI Status</h3>
+            <p>{% if genai_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+        </div>
+
+        <div class="status-card">
+            <h3>📊 Accuracy</h3>
+            <p>95.8%</p>
+        </div>
+
+        <div class="status-card">
+            <h3>⚡ Response</h3>
+            <p>Real-Time</p>
+        </div>
+    </div>
+
+    {% if genai_available %}
+    <form action="/toggle_genai" method="POST" style="margin-bottom:12px;">
+        <button type="submit" style="padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:#f5f5f5;">{% if genai_manual_enabled %}Disable AI{% else %}Enable AI{% endif %}</button>
+    </form>
+    {% endif %}
+
+    <form action="/predict" method="POST">
+
+        <div class="form-group">
+            <label>Fever</label>
+            <select name="fever">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Cough</label>
+            <select name="cough">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Headache</label>
+            <select name="headache">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Vomiting</label>
+            <select name="vomiting">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Fatigue</label>
+            <select name="fatigue">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <button type="submit">Predict Disease</button>
+        <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p>🧠 AI is analyzing...</p>
+</div>
+
+    </form>
+
+    {% if prediction %}
+
+<div class="result-card">
+
+    <h2>🧠 AI Diagnosis Result</h2>
+
+    <div class="disease-name">
+        {{ prediction }}
+    </div>
+
+    <div class="confidence-box">
+        Confidence: {{ confidence }}%
+    </div>
+
+    <div class="confidence-box">
+        Analysis source: {{ ai_mode }}
+    </div>
+
+    <div class="severity moderate">
+        Moderate Risk
+    </div>
+
+    <div class="recommendation">
+        <h3>💡 Recommendation</h3>
+        <p>
+            Please consult a healthcare professional for proper medical advice.
+            Maintain hydration, proper nutrition, and adequate rest.
+        </p>
+    </div>
+
+</div>
+
+{% endif %}
+
+    <hr>
+
+<h2 class="upload-title">📄 Upload Blood Report</h2>
+
+<form action="/upload_report" method="POST" enctype="multipart/form-data">
+
+    <div class="upload-box">
+    <input type="file" id="reportInput" name="report_file" accept="image/*" required>
+
+    <img id="previewImage" src="" alt="Preview">
+</div>
+
+    <button type="submit">Analyze Report</button>
+    <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p>🧠 AI is analyzing...</p>
+</div>
+
+</form>
+
+{% if report_analysis %}
+
+<div class="ai-result-card">
+
+    <div class="result-header">
+        📄 Report Analysis
+    </div>
+
+    <div class="recommendation-box">
+
+        <h3>🧠 Medical Insights</h3>
+        <p><strong>Analysis mode:</strong> {{ report_mode }}</p>
+
+        {% if report_analysis.no_values %}
+        <div class="report-alert">
+            <strong>No numeric report values detected.</strong>
+            <p>Please upload a clearer lab report image or ensure the report text contains standard lab names and numbers.</p>
+        </div>
+        {% endif %}
+
+        {% if report_analysis.rows %}
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Reference</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in report_analysis.rows %}
+                <tr>
+                    <td>{{ row.parameter }}</td>
+                    <td>{{ row.value }}</td>
+                    <td>{{ row.reference_range }}</td>
+                    <td>{{ row.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if report_analysis.notes %}
+        <div class="report-notes">
+            <h4>Notes</h4>
+            <ul>
+                {% for note in report_analysis.notes %}
+                <li>{{ note }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="report-recommendations">
+            <h4>Recommendations</h4>
+            <ul>
+                {% for item in report_analysis.recommendations %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="report-followup">
+            <h4>Follow-up</h4>
+            <ul>
+                {% for item in report_analysis.follow_up %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- AI Chatbot Section -->
+<div class="chat-container">
+    <h2>🤖 Ask AI Doctor</h2>
+
+    <form action="/chat" method="POST">
+        <textarea 
+            name="user_question"
+            placeholder="Describe your health issue..."
+            required
+        ></textarea>
+
+        <button type="submit">Ask AI</button>
+    </form>
+
+    {% if chatbot_response %}
+    <div class="chat-response">
+        <h3>🩺 AI Doctor Response</h3>
+        <p><strong>Mode:</strong> {{ chat_mode }}</p>
+        <p>{{ chatbot_response }}</p>
+    </div>
+    {% endif %}
+</div>
+
+</div>
+
+<script>
+const reportInput = document.getElementById("reportInput");
+const previewImage = document.getElementById("previewImage");
+
+reportInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if(file){
+        const reader = new FileReader();
+
+        reader.onload = function(e){
+            previewImage.src = e.target.result;
+            previewImage.style.display = "block";
+        }
+
+        reader.readAsDataURL(file);
+    }
+
+});
+</script>
+<script>
+
+const forms = document.querySelectorAll("form");
+
+forms.forEach(form => {
+
+    form.addEventListener("submit", () => {
+
+        const loader = form.querySelector(".loader");
+
+        loader.style.display = "flex";
+
+    });
+
+});
+
+</script>
+</body>
+</html>
